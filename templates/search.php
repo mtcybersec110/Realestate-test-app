@@ -89,9 +89,10 @@
                 <a href="index.php?page=property&id=<?php echo $property['id']; ?>" class="text-decoration-none">
                     <div class="card property-card h-100">
                         <?php $images = json_decode($property['image_paths'] ?? '[]', true) ?: []; ?>
-                        <?php if (!empty($images)): ?>
-                            <img src="<?php echo htmlspecialchars($images[0]); ?>" class="card-img-top property-img" alt="Property Image" loading="lazy">
-                        <?php elseif ($property['image_path']): ?>
+                        <?php $validImages = array_filter($images, function($img) { return file_exists(__DIR__ . '/../public/' . $img); }); ?>
+                        <?php if (!empty($validImages)): ?>
+                            <img src="<?php echo htmlspecialchars($validImages[0]); ?>" class="card-img-top property-img" alt="Property Image" loading="lazy">
+                        <?php elseif ($property['image_path'] && file_exists(__DIR__ . '/../public/' . $property['image_path'])): ?>
                             <img src="<?php echo htmlspecialchars($property['image_path']); ?>" class="card-img-top property-img" alt="Property Image" loading="lazy">
                         <?php else: ?>
                             <div class="card-img-top property-img bg-secondary d-flex align-items-center justify-content-center text-white">

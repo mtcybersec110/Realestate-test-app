@@ -5,10 +5,11 @@
             <div class="card">
                 <div class="card-body">
                     <?php $images = json_decode($property['image_paths'] ?? '[]', true) ?: []; ?>
-                    <?php if (!empty($images)): ?>
+                    <?php $validImages = array_filter($images, function($img) { return file_exists(__DIR__ . '/../public/' . $img); }); ?>
+                    <?php if (!empty($validImages)): ?>
                         <div id="propertyCarousel" class="carousel slide mb-3" data-bs-ride="carousel">
                             <div class="carousel-inner">
-                                <?php foreach ($images as $index => $img): ?>
+                                <?php foreach ($validImages as $index => $img): ?>
                                     <div class="carousel-item <?php echo $index === 0 ? 'active' : ''; ?>">
                                         <img src="<?php echo htmlspecialchars($img); ?>" class="d-block w-100" alt="Property Image" style="max-height: 400px; object-fit: cover;">
                                     </div>
@@ -23,7 +24,7 @@
                                 <span class="visually-hidden">Next</span>
                             </button>
                         </div>
-                    <?php elseif ($property['image_path']): ?>
+                    <?php elseif ($property['image_path'] && file_exists(__DIR__ . '/../public/' . $property['image_path'])): ?>
                         <img src="<?php echo htmlspecialchars($property['image_path']); ?>" class="card-img-top mb-3" alt="Property Image" style="max-height: 400px; object-fit: cover;">
                     <?php else: ?>
                         <div class="bg-secondary text-white d-flex align-items-center justify-content-center mb-3" style="height: 400px;">
